@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-tag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climafit V27 - Smart Warmth by EYAD 🌟</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --morning-color: #5dade2;
+            --evening-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #1a1a1a;
+            background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            margin: 0; padding: 20px; transition: 1.2s; position: relative; overflow-x: hidden;
+        }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.1); z-index: -1; transition: 0.8s; }
+        body.night-mode .overlay { background: rgba(0,0,0,0.6); }
+
+        .main-wrapper { max-width: 500px; width: 100%; text-align: center; }
+
+        .header h1 { 
+            margin: 0; color: #000; font-weight: 900; font-size: 45px; 
+            text-shadow: 0 0 15px rgba(255,255,255,0.6); 
+            cursor: pointer; transition: 0.3s; display: inline-block;
+        }
+        .header h1:hover { transform: scale(1.05); }
+        .developer-tag { margin: 5px 0 30px 0; font-size: 15px; color: #000; font-weight: 800; letter-spacing: 2px; }
+
+        /* خيار الاستايل */
+        .floating-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px; }
+        .option-box input { display: none; }
+        .option-img { 
+            width: 95px; height: 95px; border-radius: 50%; object-fit: cover; 
+            border: 4px solid rgba(255,255,255,0.7); transition: 0.4s; 
+            filter: grayscale(100%); cursor: pointer; background: var(--glass);
+        }
+        .option-box input:checked + .option-img { border-color: #3498db; transform: scale(1.1); filter: grayscale(0%); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        
+        .input-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+        input[type="text"], select { 
+            width: 100%; padding: 15px; border-radius: 18px; border: 1px solid var(--glass-border); 
+            background: rgba(255,255,255,0.45); font-size: 16px; text-align: center; 
+            font-family: 'Cairo'; font-weight: 700; color: #000; outline: none; box-sizing: border-box;
+            backdrop-filter: blur(12px); cursor: pointer;
+        }
+
+        /* أزرار البحث */
+        .time-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 25px; }
+        .search-btn { 
+            padding: 15px; border-radius: 20px; border: 1px solid var(--glass-border); 
+            background: rgba(255,255,255,0.3); cursor: pointer; transition: 0.4s; 
+            font-size: 32px; display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(15px);
+        }
+        .search-btn:hover { background: rgba(255,255,255,0.5); }
+        .search-btn.morning:has(input:checked) { background: var(--morning-color); }
+        .search-btn.evening:has(input:checked) { background: var(--evening-color); }
+        .search-btn input { display: none; }
+
+        .result-box { margin-top: 25px; display: none; animation: fadeIn 0.8s ease; }
+        .weather-banner { 
+            background: rgba(255,255,255,0.15); border-radius: 30px; padding: 20px;
+            display: flex; align-items: center; justify-content: space-around; 
+            margin-bottom: 25px; border: 1px solid var(--glass-border); backdrop-filter: blur(20px);
+        }
+        .temp-txt { font-size: 55px; font-weight: 900; color: #000; line-height: 1; }
+        
+        /* شبكة الملابس */
+        .clothing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .clothing-card { 
+            background: rgba(255,255,255,0.2); border-radius: 25px; overflow: hidden; 
+            border: 1px solid var(--glass-border); text-decoration: none; transition: 0.4s; backdrop-filter: blur(20px);
+        }
+        .clothing-card:hover { transform: translateY(-8px); background: rgba(255,255,255,0.4); }
+        .img-box { height: 160px; display: flex; align-items: center; justify-content: center; padding: 10px; }
+        .clothing-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .clothing-desc { padding: 12px; font-size: 13px; font-weight: 800; color: #000; text-align: center; }
+        .brand-tag { font-size: 10px; color: #3498db; display: block; margin-top: 3px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; } }
+    </style>
+</head>
+<body id="main-body">
+
+<div class="overlay"></div>
+
+<div class="main-wrapper">
+    <div class="header">
+        <h1 onclick="triggerSearch()">CLIMAFIT</h1>
+        <div class="developer-tag">Developed by EYAD</div>
+    </div>
+
+    <div class="floating-grid">
+        <label class="option-box">
+            <input type="radio" name="target" value="male" checked onchange="softReset()">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200" class="option-img">
+        </label>
+        <label class="option-box">
+            <input type="radio" name="target" value="female" onchange="softReset()">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200" class="option-img">
+        </label>
+    </div>
+
+    <div class="input-group">
+        <select id="lang-select" onchange="updateUI()">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+        </select>
+        <input type="text" id="city" placeholder="City Name (English)...">
+        <select id="date-select"></select>
+    </div>
+
+    <div class="time-grid">
+        <label class="search-btn morning">
+            <input type="radio" name="timeframe" value="morning" id="day-radio" onchange="getClimafitData('morning')"> ☀️
+        </label>
+        <label class="search-btn evening">
+            <input type="radio" name="timeframe" value="evening" id="night-radio" onchange="getClimafitData('evening')"> 🌙
+        </label>
+    </div>
+
+    <div id="result" class="result-box">
+        <div class="weather-banner">
+            <div id="weather-info-box">
+                <div class="temp-txt"><span id="temp-display">--</span>°C</div>
+                <div id="weather-status" style="font-weight: 800;">--</div>
+            </div>
+            <img id="weather-icon" style="width: 100px;" src="" alt="icon">
+        </div>
+        <div class="clothing-grid" id="clothing-container"></div>
+    </div>
+</div>
+
+<script>
+    const MY_API_KEY = "De81c08289eca0855c9fed89a4849093";
+
+    const translations = {
+        ar: { today: "اليوم", tomorrow: "غداً", error: "يرجى كتابة المدينة", genderMale: "رجالي", genderFemale: "نسائي" },
+        en: { today: "Today", tomorrow: "Tomorrow", error: "City required", genderMale: "Men", genderFemale: "Women" }
+    };
+
+    const capitalBackgrounds = { 
+        "SA": "https://images.unsplash.com/photo-1586724237569-f3d0c1dee8c6?w=1600", 
+        "FR": "https://images.unsplash.com/photo-1502602898657-3e91760c3377?w=1600", 
+        "GB": "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1600", 
+        "AE": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600", 
+        "EG": "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?w=1600", 
+        "JP": "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1600", 
+        "US": "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=1600" 
+    };
+
+    function triggerSearch() {
+        const isNight = document.body.classList.contains('night-mode');
+        getClimafitData(isNight ? 'evening' : 'morning');
+    }
+
+    function softReset() { document.getElementById('result').style.display = 'none'; }
+
+    function updateUI() {
+        const lang = document.getElementById('lang-select').value;
+        const t = translations[lang];
+        const dateSelect = document.getElementById('date-select');
+        dateSelect.innerHTML = "";
+        for(let i=0; i<5; i++){
+            let d = new Date(); d.setDate(d.getDate()+i);
+            let dStr = d.toISOString().split('T')[0];
+            dateSelect.add(new Option(i===0?t.today:(i===1?t.tomorrow:dStr), dStr));
+        }
+    }
+    updateUI();
+
+    // منطق قانون إياد: 3 قطع صباحاً (بما فيها البنطال) وقطعة رابعة إضافية مساءً للدفء
+    function getOutfitByLogic(target, temp, timeframe, lang) {
+        const isAr = lang === 'ar';
+        const isNight = timeframe === 'evening';
+        const brands = ["Massimo Dutti", "Zara"]; 
+        
+        let items = [];
+
+        if (temp < 18) {
+            // الحالة الباردة
+            items = [
+                {n: isAr?"معطف شتوي فاخر":"Premium Winter Coat", b: brands[0], i:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=300"},
+                {n: isAr?"بنطال جينز ثقيل":"Heavy Jeans", b: brands[1], i:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=300"},
+                {n: isAr?"بلوفر صوف ناعم":"Soft Wool Sweater", b: brands[1], i:"https://images.unsplash.com/photo-1614975058789-41316d0e2e9c?w=300"}
+            ];
+            // إضافة القطعة الرابعة للمساء (للدفء)
+            if (isNight) {
+                items.push({n: isAr?"وشاح دافئ/سترة إضافية":"Warm Scarf/Extra Layer", b: brands[0], i:"https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?w=300"});
+            }
+        } else {
+            // الحالة الدافئة
+            items = [
+                {n: isAr?"قميص كتان خفيف":"Light Linen Shirt", b: brands[0], i:"https://plus.unsplash.com/premium_photo-1689327932804-7d317bb685c7?w=300"},
+                {n: isAr?"بنطال كتان/شورت":"Linen Trousers/Shorts", b: brands[1], i:"https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=300"},
+                {n: isAr?"نظارة شمسية/إكسسوار":"Sunglasses/Accessory", b: brands[1], i:"https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=300"}
+            ];
+            // إضافة القطعة الرابعة للمساء (للدفء)
+            if (isNight) {
+                items.push({n: isAr?"سترة خفيفة للمساء":"Light Jacket for Evening", b: brands[0], i:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=300"});
+            }
+        }
+        return items;
+    }
+
+    async function getClimafitData(timeframe) {
+        const city = document.getElementById('city').value.trim();
+        const lang = document.getElementById('lang-select').value;
+        const date = document.getElementById('date-select').value;
+        const target = document.querySelector('input[name="target"]:checked').value;
+
+        if (!city) return alert(translations[lang].error);
+        document.getElementById('main-body').className = (timeframe === 'evening') ? 'night-mode' : '';
+
+        try {
+            const resp = await fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${MY_API_KEY}&units=metric&lang=${lang}`);
+            const data = await resp.json();
+            const dayData = data.list.filter(item => item.dt_txt.includes(date)) || [data.list[0]];
+
+            let temps = dayData.map(i => i.main.temp);
+            let finalTemp = Math.round(timeframe === 'morning' ? Math.max(...temps) : Math.min(...temps));
+
+            // تحديث الخلفية حسب الدولة
+            const country = data.city.country;
+            if (capitalBackgrounds[country]) {
+                document.body.style.backgroundImage = `url('${capitalBackgrounds[country]}')`;
+            }
+
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('temp-display').innerText = finalTemp;
+            document.getElementById('weather-status').innerText = dayData[0].weather[0].description;
+            
+            // أيقونة جودة عالية
+            const iconCode = dayData[0].weather[0].icon;
+            document.getElementById('weather-icon').src = `https://openweathermap.org/img/wn/${iconCode}@4x.png`;
+
+            // جلب الملابس بناءً على منطق إياد
+            const items = getOutfitByLogic(target, finalTemp, timeframe, lang);
+            const genderTerm = target === 'male' ? translations[lang].genderMale : translations[lang].genderFemale;
+
+            document.getElementById('clothing-container').innerHTML = items.map(item => `
+                <a href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(item.n + ' ' + item.b + ' ' + genderTerm)}" target="_blank" class="clothing-card">
+                    <div class="img-box"><img src="${item.i}" class="clothing-img"></div>
+                    <div class="clothing-desc">
+                        ${item.n} <br>
+                        <span class="brand-tag">${item.b}</span>
+                    </div>
+                </a>`).join('');
+
+        } catch (e) { alert(translations[lang].error); }
+    }
+</script>
+</body>
+</html>
